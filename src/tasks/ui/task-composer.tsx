@@ -1,12 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 import { PlusIcon } from "lucide-react"
-import {
-  type Ref,
-  type SubmitEvent,
-  useImperativeHandle,
-  useRef,
-  useState,
-} from "react"
+import { type Ref, type SubmitEvent, useImperativeHandle, useRef } from "react"
 
 import { Button } from "@/components/button"
 import { TextField } from "@/components/field"
@@ -14,15 +8,10 @@ import { announce } from "@/components/live-region"
 import { sheetLayout } from "@/components/sheet"
 import { colors, sizes, spacing, typography } from "@/tokens.stylex"
 
-import {
-  TASK_MAX_TITLE_LENGTH,
-  type TitleError,
-  titleLength,
-  validateTitle,
-} from "../model"
 import type { AddResult } from "../store"
 import { highlightTask } from "./highlight"
 import { titleErrorMessage } from "./title-messages"
+import { useTitleDraft } from "./use-title-draft"
 
 const styles = stylex.create({
   root: {
@@ -50,11 +39,6 @@ const styles = stylex.create({
   },
 })
 
-const EMPTY: TitleError = { ok: false, error: "empty" }
-
-// The counter shows from this length up, before the limit is reached.
-const COUNTER_FROM = 180
-
 export type TaskComposerHandle = { focus: () => void }
 
 type TaskComposerProps = {
@@ -63,10 +47,8 @@ type TaskComposerProps = {
 }
 
 export function TaskComposer({ ref, onAdd }: TaskComposerProps) {
-  const [title, setTitle] = useState("")
-  // An empty field is normal, so "empty" shows only after a submit.
-  const [triedEmpty, setTriedEmpty] = useState(false)
   const fieldRef = useRef<HTMLTextAreaElement>(null)
+  const draft = useTitleDraft("")
 
   useImperativeHandle(
     ref,
@@ -76,29 +58,23 @@ export function TaskComposer({ ref, onAdd }: TaskComposerProps) {
     []
   )
 
-  // "long" follows the text while it is typed.
-  const live = validateTitle(title)
-  const tooLong = !live.ok && live.error === "long" ? live : null
-  const error = tooLong ?? (triedEmpty ? EMPTY : null)
-  const length = titleLength(title)
-
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     fieldRef.current?.focus() // the Add task button must not keep focus
 
-    if (tooLong) {
+    if (draft.tooLong) {
       // The error is already on screen: keep the text and say it again.
-      announce(titleErrorMessage(tooLong))
+      announce(titleErrorMessage(draft.tooLong))
       return
     }
 
-    const result = onAdd(title)
+    const result = onAdd(draft.title)
     if (result.ok) {
-      setTitle("")
+      draft.reset()
       highlightTask(result.task.id)
       announce(`Task added: ${result.task.title}`)
     } else {
-      setTriedEmpty(true)
+      draft.reject(result)
       announce(titleErrorMessage(result))
     }
   }
@@ -116,25 +92,15 @@ export function TaskComposer({ ref, onAdd }: TaskComposerProps) {
         {...stylex.props(sheetLayout.body, styles.form)}
       >
         <TextField
+          {...draft.fieldProps}
           ref={fieldRef}
           label="New task"
           placeholder="What needs doing?"
           hint="Press Enter to add"
-          counter={
-            length >= COUNTER_FROM
-              ? `${String(length)}/${String(TASK_MAX_TITLE_LENGTH)}`
-              : undefined
-          }
           autoComplete="off"
           spellCheck
           submitOnEnter
           fluid
-          value={title}
-          error={error ? titleErrorMessage(error) : undefined}
-          onInput={(event) => {
-            setTitle(event.currentTarget.value)
-            setTriedEmpty(false)
-          }}
         />
 
         <div {...stylex.props(styles.action)}>
