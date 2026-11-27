@@ -1,0 +1,98 @@
+import * as stylex from "@stylexjs/stylex"
+import type { RefCallback } from "react"
+
+import { Checkbox } from "@/components/checkbox"
+import { sheetLayout } from "@/components/sheet"
+import { VisuallyHidden } from "@/components/visually-hidden"
+import { colors, media, motion, spacing } from "@/tokens.stylex"
+
+import type { Task } from "../model"
+import { clearHighlight, useIsHighlighted } from "./highlight"
+
+// A new or changed row is tinted, then fades back to the page colour.
+const fadeOut = stylex.keyframes({
+  from: { backgroundColor: colors.accentTint },
+  to: { backgroundColor: "transparent" },
+})
+
+const styles = stylex.create({
+  task: {
+    borderTopColor: colors.borderRow,
+    borderTopStyle: {
+      default: "solid",
+      ":first-child": "none",
+    },
+    borderTopWidth: "1px",
+  },
+  // The tint holds for 1.6 s, then fades over 600 ms.
+  highlighted: {
+    animationDelay: motion.delayHighlight,
+    animationDuration: motion.durationHighlight,
+    // Shows the tint during the delay as well.
+    animationFillMode: "backwards",
+    animationName: fadeOut,
+    // With reduced motion the tint stays to the end and goes without a fade.
+    animationTimingFunction: {
+      default: motion.easing,
+      [media.reducedMotion]: "step-end",
+    },
+  },
+  taskMarker: {
+    paddingTop: "2px",
+  },
+  taskTitle: {
+    paddingBlock: spacing.space3,
+    overflowWrap: "anywhere",
+  },
+  taskDone: {
+    color: colors.textMuted,
+    textDecorationColor: colors.borderControl,
+    textDecorationLine: "line-through",
+    textDecorationThickness: "1.5px",
+  },
+})
+
+type TaskRowProps = {
+  task: Task
+  onToggle: (task: Task) => void
+  checkboxRef: RefCallback<HTMLInputElement>
+}
+
+export function TaskRow({ task, onToggle, checkboxRef }: TaskRowProps) {
+  const highlighted = useIsHighlighted(task.id)
+
+  return (
+    <li
+      // The highlight plays once. Clearing it when it ends stops it from
+      // playing again if the row is rendered anew.
+      onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget) clearHighlight(task.id)
+      }}
+      {...stylex.props(
+        sheetLayout.row,
+        styles.task,
+        highlighted && styles.highlighted
+      )}
+    >
+      <div {...stylex.props(sheetLayout.margin, styles.taskMarker)}>
+        <Checkbox
+          ref={checkboxRef}
+          checked={task.done}
+          onChange={() => onToggle(task)}
+          aria-label={`${task.done ? "Mark as not done" : "Mark as done"}: ${task.title}`}
+        />
+      </div>
+
+      <div
+        {...stylex.props(
+          sheetLayout.body,
+          styles.taskTitle,
+          task.done && styles.taskDone
+        )}
+      >
+        {task.done && <VisuallyHidden>Done: </VisuallyHidden>}
+        {task.title}
+      </div>
+    </li>
+  )
+}
