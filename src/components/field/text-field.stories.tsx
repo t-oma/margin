@@ -31,6 +31,7 @@ const meta = {
     controls: {
       include: [
         "label",
+        "hideLabel",
         "hint",
         "counter",
         "error",
@@ -43,7 +44,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "A text field combining a label, a multi-line text control that grows with its text, and a help line: a hint or an error, and an optional counter. Use Tab to check keyboard focus and click the label to check its connection to the field.",
+          "A text field combining a label, a multi-line text control that grows with its text, and a help line: a hint or an error, and an optional counter. Use Tab to check keyboard focus and click the label to check its connection to the field. `hideLabel` hides the label from view but keeps it as the field's name for screen readers, for a field whose purpose is clear from where it sits.",
       },
     },
   },
@@ -56,6 +57,7 @@ const meta = {
   ],
   args: {
     label: "Task title",
+    hideLabel: false,
     name: "title",
     hint: "",
     counter: "",
@@ -67,6 +69,7 @@ const meta = {
   },
   argTypes: {
     label: { control: "text" },
+    hideLabel: { control: "boolean" },
     hint: { control: "text" },
     counter: { control: "text" },
     error: { control: "text" },
@@ -117,6 +120,33 @@ export const Hint: Story = {
     const field = canvas.getByRole("textbox", { name: "New task" })
 
     await expect(field).toHaveAccessibleDescription("Press Enter to add")
+  },
+}
+
+export const HiddenLabel: Story = {
+  args: {
+    label: "Edit task title",
+    hideLabel: true,
+    defaultValue: "Send Olena the signed lease and scans of both IDs",
+    hint: "Enter to save · Esc to cancel",
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "The edit field in a task row: the row already shows what is being edited, so the label is hidden. Screen readers still hear it as the field's name.",
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    const field = canvas.getByRole("textbox", { name: "Edit task title" })
+    const label = canvas.getByText("Edit task title").closest("label")
+
+    await expect(field).toHaveAccessibleDescription(
+      "Enter to save · Esc to cancel"
+    )
+    // Hidden from view: the label takes no room above the field.
+    await expect(label?.getBoundingClientRect().width).toBeLessThanOrEqual(1)
   },
 }
 

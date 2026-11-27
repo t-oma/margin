@@ -2,6 +2,7 @@ import * as stylex from "@stylexjs/stylex"
 import { type ReactNode, useId } from "react"
 
 import { Textarea, type TextareaProps } from "@/components/textarea"
+import { visuallyHidden } from "@/styles/visually-hidden"
 import { colors, spacing, typography } from "@/tokens.stylex"
 
 import { FieldCounter } from "./field-counter"
@@ -51,6 +52,8 @@ type TextFieldProps = Omit<
   "type" | "id" | "aria-required" | "aria-invalid"
 > & {
   label: ReactNode
+  /** Hides the label from view; screen readers still use it as the field's name. */
+  hideLabel?: boolean
   error?: string
   /** Help under the field, such as "Press Enter to add". An error replaces it. */
   hint?: ReactNode
@@ -69,6 +72,7 @@ function RequiredMark() {
 
 export function TextField({
   label,
+  hideLabel = false,
   error,
   hint,
   counter,
@@ -98,7 +102,10 @@ export function TextField({
 
   return (
     <div {...stylex.props(styles.root, fluid && styles.fluid)}>
-      <label htmlFor={id} {...stylex.props(styles.label)}>
+      <label
+        htmlFor={id}
+        {...stylex.props(styles.label, hideLabel && visuallyHidden.base)}
+      >
         {required && <RequiredMark />} <span>{label}</span>
       </label>
 
