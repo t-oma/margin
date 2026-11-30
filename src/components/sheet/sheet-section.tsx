@@ -34,10 +34,9 @@ const styles = stylex.create({
     lineHeight: typography.lineHeightSm,
     textTransform: "uppercase",
   },
-  // Pulls the toggle's hit area out so its label lines up with the body edge.
+  // Pushes the toggle to the end of the header.
   toggle: {
-    marginInlineEnd: `calc(-1 * ${spacing.space3})`,
-    marginInlineStart: "auto",
+    marginLeft: "auto",
   },
 })
 
