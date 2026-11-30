@@ -1,6 +1,6 @@
 import * as stylex from "@stylexjs/stylex"
 
-import { colors, sizes, spacing } from "@/tokens.stylex"
+import { colors, media, sizes, spacing } from "@/tokens.stylex"
 
 /**
  * Layout of one sheet row: the notebook margin cell, then the body. For
@@ -18,12 +18,18 @@ export const sheetLayout = stylex.create({
     display: "flex",
     flexShrink: 0,
     justifyContent: "center",
-    width: sizes.marginWidth,
+    width: {
+      default: sizes.marginWidth,
+      [media.phone]: sizes.marginWidthMobile,
+    },
   },
   body: {
     flexGrow: 1,
-    paddingInlineEnd: spacing.space4,
-    paddingInlineStart: spacing.space3,
     minWidth: 0,
+    paddingLeft: spacing.space3,
+    paddingRight: {
+      default: spacing.space4,
+      [media.phone]: spacing.space3,
+    },
   },
 })

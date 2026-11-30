@@ -10,8 +10,8 @@ const styles = stylex.create({
     fontSize: typography.fontSizeXs,
     fontVariantNumeric: "tabular-nums",
     lineHeight: typography.lineHeightXs,
-    marginInlineStart: "auto",
     whiteSpace: "nowrap",
+    marginLeft: "auto",
   },
   invalid: {
     color: colors.danger,

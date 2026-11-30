@@ -1,7 +1,7 @@
 import * as stylex from "@stylexjs/stylex"
 import type { ReactNode } from "react"
 
-import { colors, radii, sizes } from "@/tokens.stylex"
+import { colors, media, radii, sizes } from "@/tokens.stylex"
 
 const styles = stylex.create({
   root: {
@@ -24,7 +24,10 @@ const styles = stylex.create({
     bottom: 0,
     left: 0,
     top: 0,
-    width: sizes.marginWidth,
+    width: {
+      default: sizes.marginWidth,
+      [media.phone]: sizes.marginWidthMobile,
+    },
   },
 })
 
