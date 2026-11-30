@@ -1,6 +1,8 @@
 import * as stylex from "@stylexjs/stylex"
+import { PencilIcon } from "lucide-react"
 import type { RefCallback } from "react"
 
+import { Button } from "@/components/button"
 import { Checkbox } from "@/components/checkbox"
 import { sheetLayout } from "@/components/sheet"
 import { VisuallyHidden } from "@/components/visually-hidden"
@@ -16,7 +18,7 @@ const fadeOut = stylex.keyframes({
 })
 
 const styles = stylex.create({
-  task: {
+  root: {
     borderTopColor: colors.borderRow,
     borderTopStyle: {
       default: "solid",
@@ -37,18 +39,29 @@ const styles = stylex.create({
       [media.reducedMotion]: "step-end",
     },
   },
-  taskMarker: {
-    paddingTop: "2px",
+  marker: {
+    paddingTop: spacing.space1,
   },
-  taskTitle: {
-    paddingBlock: spacing.space3,
+  content: {
+    gap: spacing.space1,
+    paddingBlock: spacing.space1,
+    display: "flex",
+  },
+  title: {
+    flex: "1",
+    paddingBlock: "10px",
     overflowWrap: "anywhere",
+    minWidth: 0,
   },
-  taskDone: {
+  done: {
     color: colors.textMuted,
     textDecorationColor: colors.borderControl,
     textDecorationLine: "line-through",
     textDecorationThickness: "1.5px",
+  },
+  actions: {
+    display: "flex",
+    flexShrink: 0,
   },
 })
 
@@ -70,11 +83,11 @@ export function TaskRow({ task, onToggle, checkboxRef }: TaskRowProps) {
       }}
       {...stylex.props(
         sheetLayout.row,
-        styles.task,
+        styles.root,
         highlighted && styles.highlighted
       )}
     >
-      <div {...stylex.props(sheetLayout.margin, styles.taskMarker)}>
+      <div {...stylex.props(sheetLayout.margin, styles.marker)}>
         <Checkbox
           ref={checkboxRef}
           checked={task.done}
@@ -83,15 +96,23 @@ export function TaskRow({ task, onToggle, checkboxRef }: TaskRowProps) {
         />
       </div>
 
-      <div
-        {...stylex.props(
-          sheetLayout.body,
-          styles.taskTitle,
-          task.done && styles.taskDone
+      <div {...stylex.props(sheetLayout.body, styles.content)}>
+        <p {...stylex.props(styles.title, task.done && styles.done)}>
+          {task.done && <VisuallyHidden>Done: </VisuallyHidden>}
+          {task.title}
+        </p>
+
+        {!task.done && (
+          <div {...stylex.props(styles.actions)}>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={`Edit: ${task.title}`}
+            >
+              <PencilIcon size={16} />
+            </Button>
+          </div>
         )}
-      >
-        {task.done && <VisuallyHidden>Done: </VisuallyHidden>}
-        {task.title}
       </div>
     </li>
   )
