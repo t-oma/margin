@@ -28,15 +28,13 @@ export type TaskStoreSnapshot = {
 }
 
 export type AddResult = { ok: true; task: OpenTask } | TitleError
+export type RenameResult = TitleResult | { ok: true; unchanged: true }
 
 export type TaskStore = {
   getSnapshot: () => TaskStoreSnapshot
   subscribe: (listener: () => void) => () => void
   add: (rawTitle: string) => AddResult
-  rename: (
-    id: string,
-    rawTitle: string
-  ) => TitleResult | { ok: true; unchanged: true }
+  rename: (id: string, rawTitle: string) => RenameResult
   toggle: (id: string) => void
   remove: (id: string) => void
   setDoneCollapsed: (collapsed: boolean) => void
