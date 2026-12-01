@@ -58,10 +58,18 @@ const styles = stylex.create({
 type TaskRowProps = {
   task: Task
   onToggle: (task: Task) => void
+  onEdit?: (task: Task) => void
   checkboxRef: RefCallback<HTMLInputElement>
+  editButtonRef: RefCallback<HTMLButtonElement>
 }
 
-export function TaskRow({ task, onToggle, checkboxRef }: TaskRowProps) {
+export function TaskRow({
+  task,
+  onToggle,
+  onEdit,
+  checkboxRef,
+  editButtonRef,
+}: TaskRowProps) {
   const highlighted = useIsHighlighted(task.id)
 
   return (
@@ -92,12 +100,14 @@ export function TaskRow({ task, onToggle, checkboxRef }: TaskRowProps) {
           {task.title}
         </p>
 
-        {!task.done && (
+        {onEdit !== undefined && (
           <div {...stylex.props(styles.actions)}>
             <Button
+              ref={editButtonRef}
               variant="ghost"
               size="icon"
               aria-label={`Edit: ${task.title}`}
+              onClick={() => onEdit(task)}
             >
               <PencilIcon size={16} />
             </Button>

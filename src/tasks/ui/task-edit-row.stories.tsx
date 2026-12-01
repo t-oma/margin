@@ -260,13 +260,17 @@ export const InList: Story = {
       <TaskRow
         task={createTask("pay", "Pay the electricity bill", CREATED)}
         onToggle={fn()}
+        onEdit={fn()}
         checkboxRef={() => undefined}
+        editButtonRef={() => undefined}
       />
       <DraftedEditRow {...args} />
       <TaskRow
         task={createTask("tickets", "Book train tickets to Lviv", CREATED)}
         onToggle={fn()}
+        onEdit={fn()}
         checkboxRef={() => undefined}
+        editButtonRef={() => undefined}
       />
     </>
   ),

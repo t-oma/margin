@@ -55,8 +55,16 @@ function App() {
   const composerRef = useRef<TaskComposerHandle>(null)
   const todoListRef = useRef<TaskListHandle>(null)
   const doneSectionToggleRef = useRef<HTMLButtonElement>(null)
-  const { tasks, todo, done, doneCollapsed, add, setDoneCollapsed, toggle } =
-    useTasks()
+  const {
+    tasks,
+    todo,
+    done,
+    doneCollapsed,
+    add,
+    rename,
+    setDoneCollapsed,
+    toggle,
+  } = useTasks()
 
   const [toast, setToast] = useState<TaskToastState | null>(null)
 
@@ -127,6 +135,7 @@ function App() {
                     ref={todoListRef}
                     tasks={todo}
                     onToggle={handleComplete}
+                    onRename={rename}
                     focusFallback={() => composerRef.current?.focus()}
                   />
                 ) : (
