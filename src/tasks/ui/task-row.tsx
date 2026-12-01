@@ -10,6 +10,7 @@ import { colors, media, motion, spacing } from "@/tokens.stylex"
 
 import type { Task } from "../model"
 import { clearHighlight, useIsHighlighted } from "./highlight"
+import { taskRowLayout } from "./task-row-layout"
 
 // A new or changed row is tinted, then fades back to the page colour.
 const fadeOut = stylex.keyframes({
@@ -18,14 +19,6 @@ const fadeOut = stylex.keyframes({
 })
 
 const styles = stylex.create({
-  root: {
-    borderTopColor: colors.borderRow,
-    borderTopStyle: {
-      default: "solid",
-      ":first-child": "none",
-    },
-    borderTopWidth: "1px",
-  },
   // The tint holds for 1.6 s, then fades over 600 ms.
   highlighted: {
     animationDelay: motion.delayHighlight,
@@ -38,9 +31,6 @@ const styles = stylex.create({
       default: motion.easing,
       [media.reducedMotion]: "step-end",
     },
-  },
-  marker: {
-    paddingTop: spacing.space1,
   },
   content: {
     gap: spacing.space1,
@@ -83,11 +73,11 @@ export function TaskRow({ task, onToggle, checkboxRef }: TaskRowProps) {
       }}
       {...stylex.props(
         sheetLayout.row,
-        styles.root,
+        taskRowLayout.root,
         highlighted && styles.highlighted
       )}
     >
-      <div {...stylex.props(sheetLayout.margin, styles.marker)}>
+      <div {...stylex.props(sheetLayout.margin, taskRowLayout.marker)}>
         <Checkbox
           ref={checkboxRef}
           checked={task.done}
