@@ -2,9 +2,11 @@ import * as stylex from "@stylexjs/stylex"
 import { PencilIcon } from "lucide-react"
 import {
   type KeyboardEvent,
+  type Ref,
   type SubmitEvent,
   useEffect,
   useId,
+  useImperativeHandle,
   useRef,
 } from "react"
 
@@ -67,7 +69,13 @@ const styles = stylex.create({
   },
 })
 
+export type TaskEditRowHandle = {
+  /** Brings the user back to the field, e.g. when the list keeps this edit open. */
+  focusField: () => void
+}
+
 type TaskEditRowProps = {
+  ref?: Ref<TaskEditRowHandle>
   /** The draft's field props, from `useTitleDraft`. */
   fieldProps: ReturnType<typeof useTitleDraft>["fieldProps"]
   /** Enter or Save. Focus stays in the field, so a rejected title can be fixed there. */
@@ -81,6 +89,7 @@ type TaskEditRowProps = {
  * reports Save and Cancel; the list holds the draft and decides what happens.
  */
 export function TaskEditRow({
+  ref,
   fieldProps,
   onSave,
   onCancel,
@@ -89,6 +98,17 @@ export function TaskEditRow({
   const hintId = useId()
   // An error takes the hint's place, as it does in a text field.
   const showHint = !fieldProps.error
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      // The caret goes back to where the user left it.
+      focusField: () => {
+        fieldRef.current?.focus()
+      },
+    }),
+    []
+  )
 
   // The row opens with the caret at the end of the title.
   useEffect(() => {
