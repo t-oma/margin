@@ -12,7 +12,7 @@ import { announce } from "@/components/live-region"
 import { neighborTask, type Task } from "../model"
 import type { RenameResult } from "../store"
 import { clearHighlight, highlightTask } from "./highlight"
-import { TaskEditRow } from "./task-edit-row"
+import { TaskEditRow, type TaskEditRowHandle } from "./task-edit-row"
 import { TaskRow } from "./task-row"
 import { titleErrorMessage } from "./title-messages"
 import { useTitleDraft } from "./use-title-draft"
@@ -39,6 +39,7 @@ export function TaskList({
   const [editingId, setEditingId] = useState<string | null>(null)
   const checkboxes = useRef(new Map<string, HTMLInputElement>())
   const editButtons = useRef(new Map<string, HTMLButtonElement>())
+  const editRow = useRef<TaskEditRowHandle>(null)
   const draft = useTitleDraft("")
 
   useImperativeHandle(
@@ -97,8 +98,42 @@ export function TaskList({
   }
 
   function startEdit(task: Task) {
+    // One row is edited at a time. The open edit is saved first; if its
+    // title is rejected, it stays open with its error and this one doesn't.
+    if (editingId) {
+      const outcome = commit(editingId)
+      if (outcome === "rejected") {
+        editRow.current?.focusField()
+        return
+      }
+      // The saved row is highlighted; this tells a screen reader the same.
+      if (outcome === "updated") announce("Task updated")
+    }
+
     draft.reset(task.title)
     setEditingId(task.id)
+  }
+
+  // Writes the draft to the task. A rejected title shows its error and is
+  // announced; the edit stays open.
+  function commit(id: string): "updated" | "unchanged" | "rejected" {
+    // Without onRename the rows have no Edit button, so nothing is open.
+    if (!onRename) return "unchanged"
+    if (draft.tooLong) {
+      announce(titleErrorMessage(draft.tooLong))
+      return "rejected"
+    }
+
+    const result = onRename(id, draft.title)
+    if (!result.ok) {
+      draft.reject(result)
+      announce(titleErrorMessage(result))
+      return "rejected"
+    }
+    if ("unchanged" in result) return "unchanged"
+
+    highlightTask(id)
+    return "updated"
   }
 
   function close(id: string, message: string) {
@@ -110,25 +145,11 @@ export function TaskList({
   }
 
   function save() {
-    if (!editingId || !onRename) return
-    if (draft.tooLong) {
-      announce(titleErrorMessage(draft.tooLong))
-      return
-    }
+    if (!editingId) return
 
-    const result = onRename(editingId, draft.title)
-    if (!result.ok) {
-      draft.reject(result)
-      announce(titleErrorMessage(result))
-      return
-    }
-
-    if ("unchanged" in result) {
-      close(editingId, "No changes")
-    } else {
-      highlightTask(editingId)
-      close(editingId, "Task updated")
-    }
+    const outcome = commit(editingId)
+    if (outcome === "rejected") return
+    close(editingId, outcome === "updated" ? "Task updated" : "No changes")
   }
 
   function cancel() {
@@ -141,6 +162,7 @@ export function TaskList({
         task.id === editingId ? (
           <TaskEditRow
             key={task.id}
+            ref={editRow}
             onSave={save}
             onCancel={cancel}
             fieldProps={draft.fieldProps}
