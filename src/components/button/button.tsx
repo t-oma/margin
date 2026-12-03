@@ -61,12 +61,16 @@ const colorVariants = stylex.create({
     },
     color: colors.textPrimary,
   },
+  // Quiet at rest, so row actions don't compete with the titles.
   ghost: {
     backgroundColor: {
       default: "transparent",
       ":enabled:hover": colors.surfaceMuted,
     },
-    color: colors.textPrimary,
+    color: {
+      default: colors.textMuted,
+      ":enabled:hover": colors.textPrimary,
+    },
   },
 })
 

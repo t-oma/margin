@@ -25,6 +25,7 @@ const styles = stylex.create({
   // The pencil takes the checkbox's place, in a box of the same size.
   markerIcon: {
     alignItems: "center",
+    color: colors.accent,
     display: "flex",
     justifyContent: "center",
     height: sizes.touchTarget,
