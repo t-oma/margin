@@ -62,8 +62,9 @@ function App() {
     doneCollapsed,
     add,
     rename,
+    complete,
+    reopen,
     setDoneCollapsed,
-    toggle,
   } = useTasks()
 
   const [toast, setToast] = useState<TaskToastState | null>(null)
@@ -81,7 +82,7 @@ function App() {
 
   function handleUndo(task: DoneTask) {
     flushSync(() => {
-      toggle(task.id)
+      reopen(task.id)
       highlightTask(task.id)
     })
     todoListRef.current?.focusCheckbox(task.id)
@@ -90,12 +91,12 @@ function App() {
   }
 
   function handleComplete(id: string) {
-    toggle(id)
+    complete(id)
     setToast(doneToast(id))
   }
 
   function handleReopen(id: string) {
-    toggle(id)
+    reopen(id)
     dismissToastFor(id)
   }
 
