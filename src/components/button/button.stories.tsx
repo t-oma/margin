@@ -143,6 +143,14 @@ export const Ghost: Story = {
   args: {
     variant: "ghost",
   },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Muted text on no background. Hover darkens the text and tints the background.",
+      },
+    },
+  },
 }
 
 export const Destructive: Story = {
