@@ -24,11 +24,11 @@ export function createTask(id: string, title: string, now: string): OpenTask {
   }
 }
 
-export function completeTask(task: Task, now: string): DoneTask {
+export function completeTask(task: OpenTask, now: string): DoneTask {
   return { ...task, done: true, completedAt: now }
 }
 
-export function reopenTask(task: Task): OpenTask {
+export function reopenTask(task: DoneTask): OpenTask {
   return { ...task, done: false, completedAt: null }
 }
 

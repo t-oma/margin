@@ -35,7 +35,8 @@ export type TaskStore = {
   subscribe: (listener: () => void) => () => void
   add: (rawTitle: string) => AddResult
   rename: (id: string, rawTitle: string) => RenameResult
-  toggle: (id: string) => void
+  complete: (id: string) => void
+  reopen: (id: string) => void
   remove: (id: string) => void
   setDoneCollapsed: (collapsed: boolean) => void
   retrySave: () => boolean
@@ -114,11 +115,15 @@ export function createTaskStore({
     notify()
   }
 
-  function updateTask(id: string, update: (task: Task) => Task) {
-    const tasks = snapshot.tasks.map((task) =>
-      task.id === id ? update(task) : task
-    )
-    commit({ tasks })
+  function findTask(id: string) {
+    return snapshot.tasks.find((task) => task.id === id)
+  }
+
+  // Puts the changed task in place of the old one, keeping its position.
+  function replaceTask(next: Task) {
+    commit({
+      tasks: snapshot.tasks.map((task) => (task.id === next.id ? next : task)),
+    })
   }
 
   const stopListeningToOtherTabs = onOtherTabChange?.((raw) => {
@@ -157,19 +162,25 @@ export function createTaskStore({
       const result = validateTitle(rawTitle)
       if (!result.ok) return result
 
-      const current = snapshot.tasks.find((task) => task.id === id)
+      const current = findTask(id)
       if (!current || current.title === result.title) {
         return { ok: true, unchanged: true }
       }
 
-      updateTask(id, (task) => renameTask(task, result.title, now()))
+      replaceTask(renameTask(current, result.title, now()))
       return result
     },
 
-    toggle(id) {
-      updateTask(id, (task) =>
-        task.done ? reopenTask(task) : completeTask(task, now())
-      )
+    // Each says where the task should end up. If it is already there, for
+    // example because another tab moved it, or it is gone, nothing changes.
+    complete(id) {
+      const task = findTask(id)
+      if (task && !task.done) replaceTask(completeTask(task, now()))
+    },
+
+    reopen(id) {
+      const task = findTask(id)
+      if (task?.done) replaceTask(reopenTask(task))
     },
 
     remove(id) {

@@ -133,21 +133,41 @@ describe("changes", () => {
     expect(listener).not.toHaveBeenCalled()
   })
 
-  test("toggle completes a task and reopens it", () => {
-    const { store } = setup()
+  test("complete marks a task done and reopen brings it back", () => {
+    const { store, saved } = setup()
     store.add("Pay the bill")
 
-    store.toggle("task-1")
+    store.complete("task-1")
     expect(store.getSnapshot().tasks[0]).toMatchObject({
       done: true,
       completedAt: "2026-11-14T10:00:01.000Z",
     })
 
-    store.toggle("task-1")
+    store.reopen("task-1")
     expect(store.getSnapshot().tasks[0]).toMatchObject({
       done: false,
       completedAt: null,
     })
+    expect(saved()).toMatchObject({ state: { tasks: [{ done: false }] } })
+  })
+
+  test("complete and reopen change nothing when the task is already there or gone", () => {
+    const { store } = setup()
+    store.add("Pay the bill")
+    store.add("Book tickets")
+    store.complete("task-2")
+    const before = store.getSnapshot()
+    const listener = vi.fn()
+    store.subscribe(listener)
+
+    store.reopen("task-1")
+    // A second complete keeps the first completion time.
+    store.complete("task-2")
+    store.complete("gone")
+    store.reopen("gone")
+
+    expect(store.getSnapshot()).toBe(before)
+    expect(listener).not.toHaveBeenCalled()
   })
 
   test("rename skips a title that does not change", () => {
@@ -195,7 +215,7 @@ describe("saving", () => {
     expect(store.getSnapshot().tasks).toHaveLength(1)
 
     storage.failWrites = false
-    store.toggle("task-1")
+    store.complete("task-1")
     expect(store.getSnapshot()).toMatchObject({ saveStatus: "saved" })
     expect(saved()).toMatchObject({ state: { tasks: [{ done: true }] } })
   })
