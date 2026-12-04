@@ -27,9 +27,7 @@ export function useTitleDraft(initial: string) {
   const fieldProps = {
     value: title,
     counter:
-      length >= COUNTER_FROM
-        ? `${String(length)}/${String(TASK_MAX_TITLE_LENGTH)}`
-        : undefined,
+      length >= COUNTER_FROM ? `${length}/${TASK_MAX_TITLE_LENGTH}` : undefined,
     error: error ? titleErrorMessage(error) : undefined,
     onInput: (event: InputEvent<HTMLTextAreaElement>) => {
       setTitle(event.currentTarget.value)
