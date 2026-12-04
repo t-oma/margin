@@ -16,7 +16,7 @@ import { sheetLayout } from "@/components/sheet"
 import { colors, media, sizes, spacing, typography } from "@/tokens.stylex"
 
 import { taskRowLayout } from "./task-row-layout"
-import type { useTitleDraft } from "./use-title-draft"
+import type { TitleFieldProps } from "./use-title-draft"
 
 const styles = stylex.create({
   root: {
@@ -78,7 +78,7 @@ export type TaskEditRowHandle = {
 type TaskEditRowProps = {
   ref?: Ref<TaskEditRowHandle>
   /** The draft's field props, from `useTitleDraft`. */
-  fieldProps: ReturnType<typeof useTitleDraft>["fieldProps"]
+  fieldProps: TitleFieldProps
   /** Enter or Save. Focus stays in the field, so a rejected title can be fixed there. */
   onSave: () => void
   /** Esc or Cancel. */

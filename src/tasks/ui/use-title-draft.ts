@@ -13,6 +13,14 @@ const EMPTY: TitleError = { ok: false, error: "empty" }
 // The counter shows from this length up, before the limit is reached.
 const COUNTER_FROM = 180
 
+/** The draft's props for its title field, to spread onto `TextField`. */
+export type TitleFieldProps = {
+  value: string
+  counter: string | undefined
+  error: string | undefined
+  onInput: (event: InputEvent<HTMLTextAreaElement>) => void
+}
+
 export function useTitleDraft(initial: string) {
   const [title, setTitle] = useState(initial)
   // An empty field is normal, so "empty" shows only after a submit.
@@ -24,7 +32,7 @@ export function useTitleDraft(initial: string) {
   const error = tooLong ?? (triedEmpty ? EMPTY : null)
   const length = titleLength(title)
 
-  const fieldProps = {
+  const fieldProps: TitleFieldProps = {
     value: title,
     counter:
       length >= COUNTER_FROM ? `${length}/${TASK_MAX_TITLE_LENGTH}` : undefined,
