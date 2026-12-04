@@ -83,7 +83,7 @@ export function TaskComposer({ ref, onAdd }: TaskComposerProps) {
     <div {...stylex.props(sheetLayout.row, styles.root)}>
       <div {...stylex.props(sheetLayout.margin)}>
         <span {...stylex.props(styles.marker)}>
-          <PlusIcon size={20} aria-hidden="true" />
+          <PlusIcon size={20} />
         </span>
       </div>
 
@@ -105,7 +105,7 @@ export function TaskComposer({ ref, onAdd }: TaskComposerProps) {
 
         <div {...stylex.props(styles.action)}>
           <Button type="submit" size="icon" aria-label="Add task">
-            <PlusIcon size={20} aria-hidden="true" />
+            <PlusIcon size={20} />
           </Button>
         </div>
       </form>

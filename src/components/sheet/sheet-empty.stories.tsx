@@ -78,7 +78,7 @@ export const Default: Story = {}
 
 export const WithMarker: Story = {
   args: {
-    marker: <CheckIcon size={20} aria-hidden="true" />,
+    marker: <CheckIcon size={20} />,
     title: "All done. Nothing left to do.",
     description: "New tasks you add will appear here.",
   },
