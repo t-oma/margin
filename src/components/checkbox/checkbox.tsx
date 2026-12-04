@@ -11,6 +11,7 @@ import {
   typography,
 } from "@/tokens.stylex"
 
+import { isAriaInvalid } from "../aria"
 import type { WithoutStyleProps } from "../types"
 
 const styles = stylex.create({
@@ -99,7 +100,7 @@ export function Checkbox({
 }: CheckboxProps) {
   const id = useId()
 
-  const isInvalid = Boolean(invalid) && invalid !== "false"
+  const isInvalid = isAriaInvalid(invalid)
 
   return (
     <label

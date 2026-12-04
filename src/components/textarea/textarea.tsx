@@ -18,6 +18,7 @@ import {
   typography,
 } from "@/tokens.stylex"
 
+import { isAriaInvalid } from "../aria"
 import type { WithoutStyleProps } from "../types"
 
 const styles = stylex.create({
@@ -101,7 +102,7 @@ export function Textarea({
   ...props
 }: TextareaProps) {
   const ownRef = useRef<HTMLTextAreaElement | null>(null)
-  const isInvalid = Boolean(invalid) && invalid !== "false"
+  const isInvalid = isAriaInvalid(invalid)
 
   // Keeps a handle on the element and still passes it to the caller's ref.
   const setRefs = useCallback(
