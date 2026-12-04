@@ -1,76 +1,39 @@
-# React + TypeScript + Vite
+# Margin
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A personal task tracker: one list of tasks in two sections, To do and Done, saved in the browser's localStorage and kept in sync across tabs. The page looks like a notebook sheet, with checkboxes in the margin.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React 19 with the React Compiler, TypeScript
+- StyleX for styles, with design tokens in `src/tokens.stylex.ts`
+- Zod (mini) to check the saved data when it is read back
+- Vite, Vitest, and Storybook 10, whose play tests run in Vitest through Playwright
+- pnpm
 
-## React Compiler
+`tsc` is TypeScript 7 (the `@typescript/native` alias). The `typescript` package is TypeScript 6, kept for typescript-eslint.
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+## Scripts
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+| Command                          | What it does                                   |
+| -------------------------------- | ---------------------------------------------- |
+| `pnpm dev`                       | Dev server                                     |
+| `pnpm build`                     | Type check (`tsc -b`) and production build     |
+| `pnpm test`                      | Unit tests                                     |
+| `pnpm vitest run`                | Unit tests and Storybook play tests (Chromium) |
+| `pnpm storybook`                 | Storybook on port 6006                         |
+| `pnpm lint`                      | ESLint                                         |
+| `pnpm format`, `pnpm format:fix` | Check, or apply, Prettier formatting           |
 
-## Expanding the ESLint configuration
+## Layout
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- `src/components/` is a generic UI kit. It never mentions tasks.
+- `src/tasks/` is the task domain:
+  - `model.ts`: pure functions over tasks;
+  - `storage.ts`: the schema of the saved data;
+  - `store.ts`: the state, saved to localStorage and synced across tabs;
+  - `ui/`: the composer, rows, lists and toast.
+- `src/app/` composes the page.
 
-```js
-export default defineConfig([
-  globalIgnores(["dist"]),
-  {
-    files: ["**/*.{ts,tsx}"],
-    extends: [
-      // Other configs...
+## Design
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from "eslint-plugin-react-x"
-import reactDom from "eslint-plugin-react-dom"
-
-export default defineConfig([
-  globalIgnores(["dist"]),
-  {
-    files: ["**/*.{ts,tsx}"],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs["recommended-typescript"],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+The design and spec are in `docs/margin-v1-2.html`, a single packed file. Open it in a browser.
