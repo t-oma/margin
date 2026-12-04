@@ -75,7 +75,7 @@ const supportsFieldSizing =
 function fitToContent(textarea: HTMLTextAreaElement) {
   textarea.style.height = "auto"
   const borders = textarea.offsetHeight - textarea.clientHeight
-  textarea.style.height = `${String(textarea.scrollHeight + borders)}px`
+  textarea.style.height = `${textarea.scrollHeight + borders}px`
 }
 
 export type TextareaProps = WithoutStyleProps<
