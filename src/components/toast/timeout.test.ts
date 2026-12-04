@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 import { createPausableTimeout } from "./timeout"
 
@@ -11,7 +11,7 @@ describe("createPausableTimeout", () => {
     vi.useRealTimers()
   })
 
-  it("calls the callback once, after the delay", () => {
+  test("calls the callback once, after the delay", () => {
     const callback = vi.fn()
 
     createPausableTimeout(callback, 1000)
@@ -22,7 +22,7 @@ describe("createPausableTimeout", () => {
     expect(callback).toHaveBeenCalledOnce()
   })
 
-  it("does not call the callback while paused", () => {
+  test("does not call the callback while paused", () => {
     const callback = vi.fn()
 
     const timeout = createPausableTimeout(callback, 1000)
@@ -33,7 +33,7 @@ describe("createPausableTimeout", () => {
     expect(callback).not.toHaveBeenCalled()
   })
 
-  it("after a resume, waits only for the time that was left", () => {
+  test("after a resume, waits only for the time that was left", () => {
     const callback = vi.fn()
 
     const timeout = createPausableTimeout(callback, 1000)
@@ -50,7 +50,7 @@ describe("createPausableTimeout", () => {
     expect(callback).toHaveBeenCalledOnce()
   })
 
-  it("counts the time from the last resume when paused again", () => {
+  test("counts the time from the last resume when paused again", () => {
     const callback = vi.fn()
 
     const timeout = createPausableTimeout(callback, 1000)
@@ -71,7 +71,7 @@ describe("createPausableTimeout", () => {
     expect(callback).toHaveBeenCalledOnce()
   })
 
-  it("ignores a pause while already paused", () => {
+  test("ignores a pause while already paused", () => {
     const callback = vi.fn()
 
     const timeout = createPausableTimeout(callback, 1000)
@@ -89,7 +89,7 @@ describe("createPausableTimeout", () => {
     expect(callback).toHaveBeenCalledOnce()
   })
 
-  it("ignores a resume while running", () => {
+  test("ignores a resume while running", () => {
     const callback = vi.fn()
 
     const timeout = createPausableTimeout(callback, 1000)
@@ -103,7 +103,7 @@ describe("createPausableTimeout", () => {
     expect(callback).toHaveBeenCalledOnce()
   })
 
-  it("never calls the callback after a cancel, even on resume", () => {
+  test("never calls the callback after a cancel, even on resume", () => {
     const callback = vi.fn()
 
     const timeout = createPausableTimeout(callback, 1000)
@@ -117,7 +117,7 @@ describe("createPausableTimeout", () => {
     expect(callback).not.toHaveBeenCalled()
   })
 
-  it("does not call the callback again on a pause and resume after it fired", () => {
+  test("does not call the callback again on a pause and resume after it fired", () => {
     const callback = vi.fn()
 
     const timeout = createPausableTimeout(callback, 1000)
