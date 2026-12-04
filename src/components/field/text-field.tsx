@@ -49,7 +49,7 @@ const styles = stylex.create({
 
 type TextFieldProps = Omit<
   TextareaProps,
-  "type" | "id" | "aria-required" | "aria-invalid"
+  "id" | "aria-required" | "aria-invalid"
 > & {
   label: ReactNode
   /** Hides the label from view; screen readers still use it as the field's name. */
