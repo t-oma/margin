@@ -12,6 +12,7 @@ import { focusRing } from "@/styles/focus"
 import {
   colors,
   media,
+  motion,
   radii,
   sizes,
   spacing,
@@ -38,7 +39,7 @@ const styles = stylex.create({
     paddingBlock: `calc((${sizes.touchTarget} - ${typography.lineHeightMd} - 2px) / 2)`,
     paddingInline: spacing.space2,
     transition: {
-      default: "border-color 150ms ease-out",
+      default: `border-color ${motion.durationFast} ${motion.easing}`,
 
       [media.reducedMotion]: "none",
     },

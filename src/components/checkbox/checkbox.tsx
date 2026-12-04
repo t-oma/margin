@@ -5,6 +5,7 @@ import { focusRing } from "@/styles/focus"
 import {
   colors,
   media,
+  motion,
   radii,
   sizes,
   spacing,
@@ -40,7 +41,7 @@ const styles = stylex.create({
     borderStyle: "solid",
     borderWidth: "2px",
     transition: {
-      default: "border-color 100ms ease-out, background-color 100ms ease-out",
+      default: `border-color 100ms ${motion.easing}, background-color 100ms ${motion.easing}`,
 
       [media.reducedMotion]: "none",
     },
