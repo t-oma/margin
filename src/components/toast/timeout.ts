@@ -5,7 +5,7 @@ export function createPausableTimeout(callback: () => void, ms: number) {
   let startTime: number
   let remaining = ms
 
-  function _start() {
+  function start() {
     startTime = Date.now()
 
     timeout = setTimeout(() => {
@@ -27,7 +27,7 @@ export function createPausableTimeout(callback: () => void, ms: number) {
   function resume() {
     if (timeout !== undefined || remaining <= 0) return
 
-    _start()
+    start()
   }
 
   function cancel() {
@@ -36,7 +36,7 @@ export function createPausableTimeout(callback: () => void, ms: number) {
     remaining = 0
   }
 
-  _start()
+  start()
 
   return { pause, resume, cancel }
 }
