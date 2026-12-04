@@ -141,7 +141,7 @@ function App() {
                   />
                 ) : (
                   <SheetEmpty
-                    marker={<CheckIcon size={20} aria-hidden="true" />}
+                    marker={<CheckIcon size={20} />}
                     title="All done. Nothing left to do."
                     description="New tasks you add will appear here."
                   />

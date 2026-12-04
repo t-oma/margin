@@ -50,11 +50,7 @@ export function SheetSectionToggle({
     >
       {expanded ? "Hide" : "Show"}
 
-      {expanded ? (
-        <ChevronUpIcon size={18} aria-hidden="true" />
-      ) : (
-        <ChevronDownIcon size={18} aria-hidden="true" />
-      )}
+      {expanded ? <ChevronUpIcon size={18} /> : <ChevronDownIcon size={18} />}
     </button>
   )
 }
