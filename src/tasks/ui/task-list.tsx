@@ -29,6 +29,25 @@ type TaskListProps = {
   focusFallback: () => void
 }
 
+// One kind of element from each row, by task id, while the row is mounted.
+function useElementMap<T extends HTMLElement>() {
+  const elements = useRef(new Map<string, T>())
+
+  return {
+    get: (id: string) => elements.current.get(id),
+    ref:
+      (id: string): RefCallback<T> =>
+      (element) => {
+        if (!element) return
+        elements.current.set(id, element)
+
+        return () => {
+          elements.current.delete(id)
+        }
+      },
+  }
+}
+
 export function TaskList({
   ref,
   tasks,
@@ -37,8 +56,8 @@ export function TaskList({
   focusFallback,
 }: TaskListProps) {
   const [editingId, setEditingId] = useState<string | null>(null)
-  const checkboxes = useRef(new Map<string, HTMLInputElement>())
-  const editButtons = useRef(new Map<string, HTMLButtonElement>())
+  const checkboxes = useElementMap<HTMLInputElement>()
+  const editButtons = useElementMap<HTMLButtonElement>()
   const editRow = useRef<TaskEditRowHandle>(null)
   const draft = useTitleDraft("")
 
@@ -46,36 +65,14 @@ export function TaskList({
     ref,
     () => ({
       focusCheckbox: (id) => {
-        checkboxes.current.get(id)?.focus()
+        checkboxes.get(id)?.focus()
       },
     }),
-    []
+    [checkboxes]
   )
 
   // The task left this list, e.g. it was ticked or deleted in another tab.
   if (editingId && !tasks.some((t) => t.id === editingId)) setEditingId(null)
-
-  function checkboxRef(id: string): RefCallback<HTMLInputElement> {
-    return (element) => {
-      if (!element) return
-      checkboxes.current.set(id, element)
-
-      return () => {
-        checkboxes.current.delete(id)
-      }
-    }
-  }
-
-  function editButtonRef(id: string): RefCallback<HTMLButtonElement> {
-    return (element) => {
-      if (!element) return
-      editButtons.current.set(id, element)
-
-      return () => {
-        editButtons.current.delete(id)
-      }
-    }
-  }
 
   function handleToggle(task: Task) {
     // The row being edited has no checkbox, so focus skips it. It can't be
@@ -84,7 +81,7 @@ export function TaskList({
       tasks.filter((t) => t.id !== editingId),
       task.id
     )
-    const checkbox = neighbor ? checkboxes.current.get(neighbor.id) : undefined
+    const checkbox = neighbor ? checkboxes.get(neighbor.id) : undefined
     if (checkbox) checkbox.focus()
     else focusFallback()
 
@@ -141,7 +138,7 @@ export function TaskList({
     flushSync(() => {
       setEditingId(null)
     })
-    editButtons.current.get(id)?.focus()
+    editButtons.get(id)?.focus()
     announce(message)
   }
 
@@ -174,8 +171,8 @@ export function TaskList({
             task={task}
             onToggle={handleToggle}
             onEdit={onRename ? startEdit : undefined}
-            checkboxRef={checkboxRef(task.id)}
-            editButtonRef={editButtonRef(task.id)}
+            checkboxRef={checkboxes.ref(task.id)}
+            editButtonRef={editButtons.ref(task.id)}
           />
         )
       )}
