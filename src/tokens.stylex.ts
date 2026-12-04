@@ -98,9 +98,8 @@ export const sizes = stylex.defineVars({
   touchTarget: "44px",
   rowMinHeight: "48px",
   checkbox: "22px",
-  icon: "20px",
-  iconInline: "16px",
-  iconToast: "18px",
+  // Icon sizes (20, 16 inline, 18 in the toast) are not here: lucide takes
+  // them as a number in `size`, which a CSS variable can't be.
 
   marginWidth: "56px",
   marginWidthMobile: "52px",
