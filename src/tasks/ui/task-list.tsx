@@ -78,9 +78,10 @@ export function TaskList({
   }
 
   function handleToggle(task: Task) {
-    // The row being edited has no checkbox, so focus skips it.
+    // The row being edited has no checkbox, so focus skips it. It can't be
+    // the ticked row either, for the same reason.
     const neighbor = neighborTask(
-      tasks.filter((t) => t.id === task.id || t.id !== editingId),
+      tasks.filter((t) => t.id !== editingId),
       task.id
     )
     const checkbox = neighbor ? checkboxes.current.get(neighbor.id) : undefined
