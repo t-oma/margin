@@ -1,4 +1,4 @@
-import { describe, expect, it, test } from "vitest"
+import { describe, expect, test } from "vitest"
 
 import {
   completeTask,
@@ -68,18 +68,18 @@ test("renaming a task records updatedAt and sets a new title", () => {
 })
 
 describe("validateTitle", () => {
-  it("trims left and right whitespaces", () => {
+  test("trims left and right whitespaces", () => {
     expect(validateTitle("  trim  ")).toEqual({ ok: true, title: "trim" })
   })
 
-  it("replaces each line break with its own space and keeps inner spaces", () => {
+  test("replaces each line break with its own space and keeps inner spaces", () => {
     expect(validateTitle("Pay\r\nthe\n\nbill  now")).toEqual({
       ok: true,
       title: "Pay the  bill  now",
     })
   })
 
-  it("counts code points toward the max length", () => {
+  test("counts code points toward the max length", () => {
     expect(validateTitle("👍".repeat(TASK_MAX_TITLE_LENGTH))).toEqual({
       ok: true,
       title: "👍".repeat(TASK_MAX_TITLE_LENGTH),
@@ -98,7 +98,7 @@ describe("validateTitle", () => {
     })
   })
 
-  it.each(["", "   ", "\r\n"])("rejects %j as empty", (raw) => {
+  test.each(["", "   ", "\r\n"])("rejects %j as empty", (raw) => {
     expect(validateTitle(raw)).toEqual({ ok: false, error: "empty" })
   })
 })
@@ -145,11 +145,11 @@ test("each list holds only its own tasks", () => {
 })
 
 describe("neighborTask", () => {
-  it("returns null for empty tasks array", () => {
+  test("returns null for empty tasks array", () => {
     expect(neighborTask([], "a")).toBeNull()
   })
 
-  it("returns null for task id that is not in the array", () => {
+  test("returns null for task id that is not in the array", () => {
     const tasks = [
       createTask("a", "title 1", at(0)),
       createTask("b", "title 2", at(1)),
@@ -158,7 +158,7 @@ describe("neighborTask", () => {
     expect(neighborTask(tasks, "abcd")).toBeNull()
   })
 
-  it("returns next task if it exists", () => {
+  test("returns next task if it exists", () => {
     const tasks = [
       createTask("a", "title 1", at(0)),
       createTask("b", "title 2", at(1)),
@@ -168,7 +168,7 @@ describe("neighborTask", () => {
     expect(neighborTask(tasks, "b")).toEqual(tasks[2])
   })
 
-  it("returns previous task if it exists but next doesn't", () => {
+  test("returns previous task if it exists but next doesn't", () => {
     const tasks = [
       createTask("a", "title 1", at(0)),
       createTask("b", "title 2", at(1)),
@@ -177,7 +177,7 @@ describe("neighborTask", () => {
     expect(neighborTask(tasks, "b")).toEqual(tasks[0])
   })
 
-  it("returns null when the task is the only one", () => {
+  test("returns null when the task is the only one", () => {
     const tasks = [createTask("a", "title 1", at(0))]
 
     expect(neighborTask(tasks, "a")).toBeNull()

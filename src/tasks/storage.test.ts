@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, test } from "vitest"
 
 import { completeTask, createTask } from "./model"
 import { parseStoredState, type StoredState } from "./storage"
@@ -17,21 +17,21 @@ const valid: StoredState = {
 const withTask = (task: object) => JSON.stringify({ ...valid, tasks: [task] })
 
 describe("parseStoredState", () => {
-  it("a missing key is the first run with an empty list", () => {
+  test("a missing key is the first run with an empty list", () => {
     expect(parseStoredState(null)).toEqual({
       ok: true,
       state: { version: 1, tasks: [], ui: { doneCollapsed: false } },
     })
   })
 
-  it("reads back a saved state unchanged", () => {
+  test("reads back a saved state unchanged", () => {
     expect(parseStoredState(JSON.stringify(valid))).toEqual({
       ok: true,
       state: valid,
     })
   })
 
-  it.each([
+  test.each([
     ["text that is not JSON", "{not json"],
     ["the JSON value null", "null"],
     ["another version", JSON.stringify({ ...valid, version: 2 })],
