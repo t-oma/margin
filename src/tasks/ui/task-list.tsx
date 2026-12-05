@@ -117,10 +117,6 @@ export function TaskList({
   function commit(id: string): "updated" | "unchanged" | "rejected" {
     // Without onRename the rows have no Edit button, so nothing is open.
     if (!onRename) return "unchanged"
-    if (draft.tooLong) {
-      announce(titleErrorMessage(draft.tooLong))
-      return "rejected"
-    }
 
     const result = onRename(id, draft.title)
     if (!result.ok) {

@@ -62,12 +62,6 @@ export function TaskComposer({ ref, onAdd }: TaskComposerProps) {
     event.preventDefault()
     fieldRef.current?.focus() // the Add task button must not keep focus
 
-    if (draft.tooLong) {
-      // The error is already on screen: keep the text and say it again.
-      announce(titleErrorMessage(draft.tooLong))
-      return
-    }
-
     const result = onAdd(draft.title)
     if (result.ok) {
       draft.reset()
