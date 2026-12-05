@@ -53,5 +53,5 @@ export function useTitleDraft(initial: string) {
     if (result.error === "empty") setTriedEmpty(true)
   }
 
-  return { title, fieldProps, tooLong, reset, reject }
+  return { title, fieldProps, reset, reject }
 }
