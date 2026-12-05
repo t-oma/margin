@@ -14,7 +14,6 @@ import type { RenameResult } from "../store"
 import { clearHighlight, highlightTask } from "./highlight"
 import { TaskEditRow, type TaskEditRowHandle } from "./task-edit-row"
 import { TaskRow } from "./task-row"
-import { titleErrorMessage } from "./title-messages"
 import { useTitleDraft } from "./use-title-draft"
 
 export type TaskListHandle = {
@@ -121,7 +120,6 @@ export function TaskList({
     const result = onRename(id, draft.title)
     if (!result.ok) {
       draft.reject(result)
-      announce(titleErrorMessage(result))
       return "rejected"
     }
     if ("unchanged" in result) return "unchanged"

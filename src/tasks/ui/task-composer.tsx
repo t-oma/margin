@@ -10,7 +10,6 @@ import { colors, sizes, spacing, typography } from "@/tokens.stylex"
 
 import type { AddResult } from "../store"
 import { highlightTask } from "./highlight"
-import { titleErrorMessage } from "./title-messages"
 import { useTitleDraft } from "./use-title-draft"
 
 const styles = stylex.create({
@@ -69,7 +68,6 @@ export function TaskComposer({ ref, onAdd }: TaskComposerProps) {
       announce(`Task added: ${result.task.title}`)
     } else {
       draft.reject(result)
-      announce(titleErrorMessage(result))
     }
   }
 

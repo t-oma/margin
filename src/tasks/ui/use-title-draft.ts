@@ -1,5 +1,7 @@
 import { type InputEvent, useState } from "react"
 
+import { announce } from "@/components/live-region"
+
 import {
   TASK_MAX_TITLE_LENGTH,
   type TitleError,
@@ -48,9 +50,12 @@ export function useTitleDraft(initial: string) {
     setTriedEmpty(false)
   }
 
+  // Shows and announces why the store rejected the title. A new title and an
+  // edited one fail alike; what happens on success stays with each caller.
   function reject(result: TitleError) {
     // "long" already shows while typing; only "empty" waits for a submit.
     if (result.error === "empty") setTriedEmpty(true)
+    announce(titleErrorMessage(result))
   }
 
   return { title, fieldProps, reset, reject }
