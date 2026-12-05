@@ -56,6 +56,12 @@ type Story = StoryObj<typeof meta>
 const field = (canvas: { getByRole: (role: "textbox") => HTMLElement }) =>
   canvas.getByRole("textbox") as HTMLTextAreaElement
 
+function liveRegionIn(canvasElement: HTMLElement) {
+  const region = canvasElement.querySelector("[aria-live]")
+  if (!region) throw new Error("The story has no live region")
+  return region
+}
+
 export const Default: Story = {}
 
 export const AddWithEnter: Story = {
@@ -117,24 +123,29 @@ export const TitleTooLong: Story = {
     docs: {
       description: {
         story:
-          "Over 200 characters the error shows while typing, the submit is blocked and the text stays, so nothing typed is lost.",
+          "Over 200 characters the error shows while typing. A submit adds nothing, keeps the text, so nothing typed is lost, and says the error again.",
       },
     },
   },
-  play: async ({ args, canvas, userEvent }) => {
+  play: async ({ canvas, canvasElement, userEvent }) => {
     const input = field(canvas)
+    const message = "Shorten the title by 1 character — the limit is 200."
 
     await userEvent.click(input)
     await userEvent.paste("a".repeat(201))
     await expect(input).toBeInvalid()
-    await expect(
-      canvas.getByText("Shorten the title by 1 character — the limit is 200.")
-    ).toBeInTheDocument()
+    await expect(canvas.getByText(message)).toBeInTheDocument()
     await expect(canvas.getByText("201/200")).toBeInTheDocument()
+    // Typing shows the error but doesn't announce it.
+    await expect(liveRegionIn(canvasElement)).not.toHaveTextContent(message)
 
     await userEvent.keyboard("{Enter}")
-    await expect(args.onAdd).not.toHaveBeenCalled()
     await expect(input.value).toHaveLength(201)
+    await expect(input).toBeInvalid()
+    await expect(highlighter.getHighlightedId()).toBeNull()
+    await waitFor(() =>
+      expect(liveRegionIn(canvasElement)).toHaveTextContent(message)
+    )
   },
 }
 
