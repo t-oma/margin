@@ -3,24 +3,7 @@ import { describe, expect, test, vi } from "vitest"
 import { completeTask, createTask } from "./model"
 import { parseStoredState, STORAGE_KEY, type StoredState } from "./storage"
 import { BACKUP_KEY, createTaskStore } from "./store"
-
-// A stand-in for localStorage whose failures can be switched on.
-function memoryStorage(initial: Record<string, string> = {}) {
-  const data = new Map(Object.entries(initial))
-  return {
-    data,
-    failReads: false,
-    failWrites: false,
-    getItem(key: string) {
-      if (this.failReads) throw new DOMException("Blocked", "SecurityError")
-      return data.get(key) ?? null
-    },
-    setItem(key: string, value: string) {
-      if (this.failWrites) throw new DOMException("Full", "QuotaExceededError")
-      data.set(key, value)
-    },
-  }
-}
+import { memoryStorage } from "./testing"
 
 function setup({
   initial,
