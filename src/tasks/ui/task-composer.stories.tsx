@@ -4,20 +4,13 @@ import { expect, fn, waitFor } from "storybook/test"
 import { LiveRegion } from "@/components/live-region"
 import { Sheet } from "@/components/sheet"
 
-import { createTask, validateTitle } from "../model"
-import type { AddResult } from "../store"
+import { createMemoryTaskStore } from "../testing"
 import { clearHighlight, highlighter } from "./highlight"
 import { TaskComposer } from "./task-composer"
 
-// Validates like the store does, without saving anything.
-function add(title: string): AddResult {
-  const result = validateTitle(title)
-  if (!result.ok) return result
-  return {
-    ok: true,
-    task: createTask("task-1", result.title, "2026-11-17T10:00:00.000Z"),
-  }
-}
+// Adds go to a real task store in memory, so a title is checked and a task
+// is made the way the app does it. Each story gets an empty one.
+let store = createMemoryTaskStore()
 
 const meta = {
   title: "Tasks/TaskComposer",
@@ -42,11 +35,15 @@ const meta = {
     ),
   ],
   args: {
-    onAdd: fn(add),
+    onAdd: fn((title: string) => store.add(title)),
   },
-  // The add above always creates task-1; leave no highlight behind.
-  beforeEach: () => () => {
-    clearHighlight("task-1")
+  beforeEach: () => {
+    store = createMemoryTaskStore()
+    // The store is empty, so a story's first task is task-1; leave no
+    // highlight behind.
+    return () => {
+      clearHighlight("task-1")
+    }
   },
 } satisfies Meta<typeof TaskComposer>
 
