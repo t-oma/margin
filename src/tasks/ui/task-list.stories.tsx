@@ -1,12 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { type ComponentProps, createRef, useState } from "react"
+import {
+  type ComponentProps,
+  createRef,
+  useState,
+  useSyncExternalStore,
+} from "react"
 import { expect, fireEvent, fn, waitFor } from "storybook/test"
 
 import { announce, LiveRegion } from "@/components/live-region"
 import { Sheet } from "@/components/sheet"
 
-import { completeTask, createTask, renameTask, validateTitle } from "../model"
-import type { RenameResult } from "../store"
+import { completeTask, createTask } from "../model"
+import { createMemoryTaskStore } from "../testing"
 import { clearHighlight, highlighter, highlightTask } from "./highlight"
 import { TaskList, type TaskListHandle } from "./task-list"
 
@@ -26,29 +31,13 @@ const done = todo.map((task) => completeTask(task, CREATED))
 
 type ListProps = ComponentProps<typeof TaskList>
 
-// Holds the tasks and renames them the way the store does, so a saved title
-// shows in the list.
-function EditableList({ tasks: initial, ...props }: ListProps) {
-  const [tasks, setTasks] = useState(initial)
+// Renames through a real task store in memory, so a saved title shows in the
+// list the way it does in the app.
+function EditableList({ tasks, ...props }: ListProps) {
+  const [store] = useState(() => createMemoryTaskStore(tasks))
+  const snapshot = useSyncExternalStore(store.subscribe, store.getSnapshot)
 
-  function rename(id: string, rawTitle: string): RenameResult {
-    const result = validateTitle(rawTitle)
-    if (!result.ok) return result
-
-    const current = tasks.find((task) => task.id === id)
-    if (!current || current.title === result.title) {
-      return { ok: true, unchanged: true }
-    }
-
-    setTasks(
-      tasks.map((task) =>
-        task.id === id ? renameTask(task, result.title, CREATED) : task
-      )
-    )
-    return result
-  }
-
-  return <TaskList {...props} tasks={tasks} onRename={rename} />
+  return <TaskList {...props} tasks={snapshot.tasks} onRename={store.rename} />
 }
 
 const meta = {
