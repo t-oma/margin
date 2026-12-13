@@ -10,6 +10,7 @@ import {
   type DoneTask,
   doneToast,
   highlightTask,
+  localTaskStore,
   TaskComposer,
   type TaskComposerHandle,
   TaskCount,
@@ -65,7 +66,7 @@ function App() {
     complete,
     reopen,
     setDoneCollapsed,
-  } = useTasks()
+  } = useTasks(localTaskStore)
 
   const [toast, setToast] = useState<TaskToastState | null>(null)
 
