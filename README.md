@@ -30,9 +30,12 @@ A personal task tracker: one list of tasks in two sections, To do and Done, save
 - `src/tasks/` is the task domain:
   - `model.ts`: pure functions over tasks;
   - `storage.ts`: the schema of the saved data;
-  - `store.ts`: the state, saved to localStorage and synced across tabs;
-  - `ui/`: the composer, rows, lists and toast.
-- `src/app/` composes the page.
+  - `store.ts`: the state and its actions, over any storage, synced across tabs;
+  - `local-task-store.ts`: the app's one store, over localStorage;
+  - `use-tasks.ts`: reads a store into React;
+  - `ui/`: `TaskBoard`, which holds the rest: the composer, lists, rows and toast.
+- `src/app/` composes the page: the header, the heading and
+  `<TaskBoard store={localTaskStore} />`.
 
 ## Design
 
